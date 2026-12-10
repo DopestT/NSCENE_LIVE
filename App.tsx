@@ -18,6 +18,7 @@ import { CreatorsScreen } from './src/screens/CreatorsScreen';
 import { CreatorProfileScreen } from './src/screens/CreatorProfileScreen';
 import { SearchScreen } from './src/screens/SearchScreen';
 import { AccountScreen } from './src/screens/AccountScreen';
+import { DirectorScreen } from './src/screens/DirectorScreen';
 import { PublicLaneScreen } from './src/screens/PublicLaneScreen';
 import GoLiveFlow from './src/screens/stream/GoLiveFlow';
 import {
@@ -87,6 +88,8 @@ const AppContent: React.FC = () => {
   let content: React.ReactNode;
   if (route.kind === 'watch') {
     content = <WatchScreen id={route.id} />;
+  } else if (route.kind === 'director') {
+    content = <DirectorScreen />;
   } else if (route.kind === 'creator') {
     content = <CreatorProfileScreen id={route.id} onOpenVideo={openVideo} />;
   } else if (route.kind === 'search') {
@@ -190,12 +193,20 @@ const AppContent: React.FC = () => {
           >
             <View style={styles.publicNav}>
               {primaryNavigation.map((item) => (
-                <NavButton
-                  key={item.id}
-                  label={item.label}
-                  active={route.kind === 'section' && route.section === item.id}
-                  onPress={() => openSection(item.id)}
-                />
+                <React.Fragment key={item.id}>
+                  <NavButton
+                    label={item.label}
+                    active={route.kind === 'section' && route.section === item.id}
+                    onPress={() => openSection(item.id)}
+                  />
+                  {item.id === 'live' ? (
+                    <NavButton
+                      label="DIRECTOR"
+                      active={route.kind === 'director'}
+                      onPress={() => openRoute({ kind: 'director' })}
+                    />
+                  ) : null}
+                </React.Fragment>
               ))}
             </View>
           </ScrollView>
@@ -334,6 +345,8 @@ const styles = StyleSheet.create({
   publicNavScrollCompact: {
     width: '100%',
     flexGrow: 0,
+    // Without this, `flex: 1` leaves a zero basis and the row collapses on narrow screens.
+    flexBasis: 'auto',
   },
   publicNavScrollContent: {
     alignItems: 'center',

@@ -9,6 +9,7 @@ export type PublicAppRoute =
   | { kind: 'watch'; id: number }
   | { kind: 'creator'; id: number }
   | { kind: 'search'; query: string }
+  | { kind: 'director' }
   | { kind: 'protected'; section: ProtectedSection }
   | { kind: 'not-found' };
 
@@ -63,6 +64,10 @@ export const parsePublicPath = (path: string): PublicAppRoute => {
     return { kind: 'protected', section: protectedSection };
   }
 
+  if (normalized === '/director') {
+    return { kind: 'director' };
+  }
+
   if (normalized === '/search') {
     return { kind: 'search', query: searchQueryFromPath(path) };
   }
@@ -84,6 +89,8 @@ export const routePath = (route: Exclude<PublicAppRoute, { kind: 'not-found' }>)
   switch (route.kind) {
     case 'section':
       return publicRouteFor(route.section);
+    case 'director':
+      return '/director';
     case 'watch':
       return watchRoute(route.id);
     case 'creator':
